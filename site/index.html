@@ -181,6 +181,7 @@ h1 em { font-style: normal; color: transparent; background: linear-gradient(100d
 .toolbar .btn { border-radius: 99px; padding: 8px 15px; }
 .board-nav { display: flex; gap: 6px; }
 .board-nav .btn { min-width: 44px; justify-content: center; padding-inline: 12px; font-size: 16px; }
+.toolbar .btn { min-height: 40px; }
 .tray { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; width: 100%; max-width: 660px; padding: 12px; border-radius: var(--r-card); background: var(--card-bg); border: 1px solid var(--line); box-shadow: var(--card-shadow); touch-action: none; }
 .tray .cap { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; font-size: 12px; color: var(--muted); padding: 0 2px 4px; }
 .tray .cap b { color: var(--brass); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; font-size: 10.5px; }
@@ -216,8 +217,15 @@ kbd { font: 600 11px var(--font-mono); border: 1px solid var(--line-2); border-b
 .panel { display: grid; gap: 16px; min-width: 0; }
 /* Analyze tab: game picker, a slim coach line beside the board, then the review, all on one screen */
 .wrap[data-mode="review"] .coachcard { padding-block: 12px; }
-.wrap[data-mode="review"] .coach-line { align-items: center; height: calc(14.5px * 1.55 * 4); }
-.wrap[data-mode="review"] .coach-line p { max-height: 100%; overflow-y: auto; }
+/* The Game review must never move while stepping through a game: the coach's text and the button under it always
+   take the same room, and a longer text scrolls inside its own box */
+.coachcard .coach-line { align-items: center; height: calc(14.5px * 1.55 * 4); }
+.coachcard .coach-line p { display: block; min-height: 0; max-height: 100%; overflow-y: auto; }
+.coach-slot { height: 44px; display: grid; }
+.coach-slot[hidden] { display: none; }
+.coach-slot .btn { margin: 0; min-height: 0; height: 44px; }
+.coach-slot .retry-bar { margin: 0; flex-wrap: nowrap; min-width: 0; }
+.coach-slot .retry-bar .btn { min-width: 0; }
 .wrap[data-mode="review"] .coachcard h2 { display: none; }
 .wrap[data-mode="review"] .rv td { padding: 1px 0; }
 .wrap[data-mode="review"] .rv .cls-ic { width: 18px; height: 18px; }
@@ -453,7 +461,7 @@ kbd { font: 600 11px var(--font-mono); border: 1px solid var(--line-2); border-b
 /* the "!!": the Brilliant badge, big and glossy, slams onto a glowing magic circle (rings of ticks and dashes
    turning opposite ways over slow light rays); a ring of light bursts off it, a shine sweeps across, sparkles
    twinkle, it glows in time, and then it lifts away */
-.bril-fx .bf-emblem { width: 380%; height: 380%; margin: -190% 0 0 -190%; z-index: 2;
+.bril-fx .bf-emblem { left: calc(50% + var(--ex, 0px)); top: calc(50% + var(--ey, 0px)); width: 380%; height: 380%; margin: -190% 0 0 -190%; z-index: 2;
   animation: bf-emblem-out .5s cubic-bezier(.5, 0, .8, .4) calc(var(--imp) + 1.5s) forwards; }
 .bf-emblem b { position: absolute; display: block; }
 .bf-emblem .em-rays { inset: -20%; border-radius: 50%; opacity: 0;
@@ -921,7 +929,7 @@ kbd { border-radius: 5px; }
       <h1 class="page-name">Next Chess Move</h1>
       <svg class="scan" id="scanArt" viewBox="0 0 440 240" aria-hidden="true"></svg>
       <p>Snap a screenshot or a photo, paste a FEN, or play a bot from 400 to 2400 Elo. Stockfish finds the best move, and the coach rates every move you make.</p>
-      <div class="chips" hidden><span class="chip">Stockfish 17.1</span><span class="chip g">Screenshots, photos and FEN</span><span class="chip">Bot with move ratings</span><span class="chip">Free, no sign-up</span></div>
+      <div class="chips" hidden><span class="chip">Stockfish 18</span><span class="chip g">Screenshots, photos and FEN</span><span class="chip">Bot with move ratings</span><span class="chip">Free, no sign-up</span></div>
     </div>
   </header>
 
@@ -1039,8 +1047,10 @@ kbd { border-radius: 5px; }
       <div class="card play-only coachcard" aria-live="polite">
         <h2><span class="n">2</span>Coach</h2>
         <div class="coach-line"><span id="coachIc"></span><p id="coachText">Press Start game to play. The coach rates every move.</p></div>
-        <button class="btn best-line-btn" id="bestLineBtn" type="button" hidden>Show best move</button>
-        <div class="retry-bar" id="retryBar" hidden></div>
+        <div class="coach-slot" id="coachSlot" hidden>
+          <button class="btn best-line-btn" id="bestLineBtn" type="button" disabled>Show best move</button>
+          <div class="retry-bar" id="retryBar" hidden></div>
+        </div>
       </div>
 
       <div class="card play-only reviewcard">
@@ -1144,9 +1154,9 @@ kbd { border-radius: 5px; }
     <div class="shortcuts play-only review-only"><span><kbd>←</kbd> <kbd>→</kbd> step through the moves</span><span><kbd>F</kbd> flip</span></div>
     <div class="shortcuts play-only bot-only"><span><kbd>F</kbd> flip</span><span><kbd>H</kbd> hint</span><span><kbd>Ctrl</kbd>+<kbd>Z</kbd> take back</span></div>
     <div class="shortcuts solve-only"><span><kbd>C</kbd> calculate</span><span><kbd>P</kbd> play best move</span><span><kbd>F</kbd> flip</span><span><kbd>Ctrl</kbd>+<kbd>Z</kbd> undo</span></div>
-    <div id="credits">Pieces: cburnett set (CC BY-SA 3.0). Engine: Stockfish 17.1, with Stockfish 10 as a backup. Board readers: small neural networks trained for this app; the photo reader builds on MobileNetV3 (torchvision, BSD-3) and learned from the chesscog dataset by Wölflein and Arandjelović (CC BY 4.0), the Roboflow 100 chess-pieces photos (CC BY 4.0), the “Chess Pieces Detection” photos by chess-detection-8s15a on Roboflow Universe (CC BY 4.0), and the real board photos of the <a href="https://doi.org/10.17632/wpp9xnbcp6.1" target="_blank" rel="noopener">“Annotated Image Dataset for Fenit”</a> by Harjanto, Oei and Susanto, Binus University (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>; cut into square crops for training). Move sound: cut from “Keyboard Sound Satisfying” by yzaak (Pixabay).</div>
+    <div id="credits">Pieces: cburnett set (CC BY-SA 3.0). Engine: Stockfish 18, with Stockfish 10 as a backup. Board readers: small neural networks trained for this app; the photo reader builds on MobileNetV3 (torchvision, BSD-3) and learned from the chesscog dataset by Wölflein and Arandjelović (CC BY 4.0), the Roboflow 100 chess-pieces photos (CC BY 4.0), the “Chess Pieces Detection” photos by chess-detection-8s15a on Roboflow Universe (CC BY 4.0), and the real board photos of the <a href="https://doi.org/10.17632/wpp9xnbcp6.1" target="_blank" rel="noopener">“Annotated Image Dataset for Fenit”</a> by Harjanto, Oei and Susanto, Binus University (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>; cut into square crops for training). Move sound: cut from “Keyboard Sound Satisfying” by yzaak (Pixabay).</div>
     <div id="siteLinks" hidden></div>
-    <div class="build-tag">Build 2026-12-25 13:29</div>
+    <div class="build-tag">Build 2026-12-25 17:46</div>
   </footer>
 </div>
 
@@ -5879,6 +5889,11 @@ Object.entries({
     place(fx, cx - s / 2, cy - r.height / 2, s, r.height);
     fx.style.setProperty("--s", s + "px");
     fx.style.setProperty("--imp", lateImp);
+    // The big badge and its circle (3.8 squares wide) are always shown whole: near an edge or a corner they move in
+    // just enough to fit on the board
+    const half = Math.min(s * 1.95, br.width / 2), fit = (v, size) => Math.max(half, Math.min(size - half, v)) - v;
+    fx.style.setProperty("--ex", fit(cx, br.width).toFixed(1) + "px");
+    fx.style.setProperty("--ey", fit(cy, br.height).toFixed(1) + "px");
     const imp = (IMPACT - LATE) / 1000;
     const ticks = Array.from({ length: 8 }, (_, k) => { const a = (k / 8) * TAU; return `<path stroke-width="1.6" d="M${(50 + Math.cos(a) * 41).toFixed(1)} ${(50 + Math.sin(a) * 41).toFixed(1)}L${(50 + Math.cos(a) * 49).toFixed(1)} ${(50 + Math.sin(a) * 49).toFixed(1)}"/>`; }).join("");
     const sparkle = (x, y, dl) => `<b class="em-tw" style="left:${x}%;top:${y}%;--dl:${dl}s"><svg viewBox="-10 -10 20 20"><path d="M0-10L2.2-2.2L10 0L2.2 2.2L0 10L-2.2 2.2L-10 0L-2.2-2.2Z"/></svg></b>`;
@@ -6768,7 +6783,7 @@ Object.entries({
     if (typeof PHOTO_MODEL !== "undefined") return Promise.resolve();
     return (photoModelLoad ||= new Promise((resolve, reject) => {
       const sc = document.createElement("script");
-      sc.src = "photo-model.js?v=2026-12-25 13:29".replace(/ /g, "_");
+      sc.src = "photo-model.js?v=2026-12-25 17:46".replace(/ /g, "_");
       sc.onload = () => typeof PHOTO_MODEL !== "undefined" ? resolve() : reject(new Error("photo model"));
       sc.onerror = () => { sc.remove(); reject(new Error("photo model")); };
       document.head.appendChild(sc);
@@ -7188,13 +7203,13 @@ Object.entries({
   }
   function startStockfish() {
     if (sfReady) return sfReady;
-    // The website and the app serve Stockfish 17.1 (WebAssembly), with Stockfish 10 (asm.js) as a backup.
+    // The website and the app serve Stockfish 18 (WebAssembly), with Stockfish 10 (asm.js) as a backup.
     // The artifact may load only scripts from a CDN, so it runs Stockfish 10 from there.
     sfReady = (async () => {
       if (!SITE) return openEngine(URL.createObjectURL(new Blob(['importScripts("https://cdn.jsdelivr.net/npm/stockfish@10.0.2/src/stockfish.asm.js");'], { type: "text/javascript" })), "Stockfish 10");
       const modern = /stockfish-1[7-9]/.test(CFG.enginePath || "");
       if (CFG.enginePath && (typeof WebAssembly === "object" || !modern)) {
-        const w = await openEngine(CFG.enginePath, modern ? "Stockfish 17.1" : "Stockfish 10");
+        const w = await openEngine(CFG.enginePath, modern ? "Stockfish 18" : "Stockfish 10");
         if (w) return w;
       }
       return CFG.engineFallback ? openEngine(CFG.engineFallback, "Stockfish 10") : null;
@@ -7917,6 +7932,7 @@ Object.entries({
   function coach(cls, text) {
     $("coachIc").replaceChildren(...(cls ? [clsIcon(cls)] : []));
     $("coachText").textContent = text;
+    $("coachText").scrollTop = 0;
   }
   function refreshPlayButtons() {
     $("playActions").hidden = !play.started || !!play.imported;
@@ -8050,29 +8066,55 @@ Object.entries({
     g.undo();
     return Math.max(0, r);
   }
-  // A sacrifice as Chess.com counts it: the move gives up a piece (knight or more, not a pawn), either by leaving it
-  // where the opponent can win it or by a capture that loses material. The opponent's best capture after the move,
-  // traded out, must win more than the move itself took (a knight for two pawns counts, as does a minor piece for a
-  // pawn or a rook for a minor piece). A piece that was already lost and could not move away does not count.
-  function isSacrifice(mv) {
-    const g = new Chess();
-    if (!g.load(mv.fenAfter)) return false;
-    const promo = mv.uci.length > 4 ? VALUE[mv.uci[4]] - 1 : 0;
-    const took = (mv.captured ? VALUE[mv.captured] : 0) + promo;
-    const pre = mv.fenBefore.split(" "); pre[1] = pre[1] === "w" ? "b" : "w"; pre[3] = "-";
-    const g0 = new Chess(), before = g0.load(pre.join(" ")) ? g0 : null, mover = new Chess(mv.fenBefore);
+  // What the opponent can win right after a move: their best capture of a piece (knight or more, not a pawn), traded
+  // out, less what the move itself took. g: the position after the move
+  function pieceOffer(g, took) {
+    let best = null;
     const done = new Set();
     for (const m of g.moves({ verbose: true })) {
       if (!m.captured || m.captured === "k" || VALUE[m.captured] < 3 || done.has(m.to)) continue;
       done.add(m.to);
-      const lost = exchangeGain(g, m.to);
-      if (lost - took < 1) continue;
-      // the same piece, on the same square before the move, already lost as much and unable to move away
-      const stayed = m.to !== mv.uci.slice(2, 4) && before && before.get(m.to)?.type === m.captured;
-      if (stayed && exchangeGain(before, m.to) >= lost && !mover.moves({ square: m.to }).length) continue;
-      return true;
+      const net = exchangeGain(g, m.to) - took;
+      if (!best || net > best.net) best = { net, sq: m.to };
     }
-    return false;
+    return best || { net: -took, sq: null };
+  }
+  const moveTook = (m) => (m.captured ? VALUE[m.captured] : 0) + (m.promotion ? VALUE[m.promotion] - 1 : 0);
+  // A sacrifice as Chess.com counts it: the move gives up a piece that did not have to be lost. A knight for two pawns
+  // counts, as does a minor piece for a pawn or a rook for a minor piece. Not a sacrifice:
+  // - a piece that was lost anyway: trapped, or one of two under attack at once (some other move must have kept it)
+  // - a piece left under attack because an equal one of the opponent's is simply taken in return
+  // Returns the opponent's captures that accept it (as moves), or null
+  function sacrificeOf(mv) {
+    const g = new Chess();
+    if (!g.load(mv.fenAfter)) return null;
+    const took = moveTook({ captured: mv.captured, promotion: mv.uci[4] }), to = mv.uci.slice(2, 4);
+    const offer = pieceOffer(g, took);
+    const need = offer.sq === to ? 1 : 2;
+    if (!offer.sq || offer.net < need) return null;
+    const g0 = new Chess(mv.fenBefore);
+    let kept = false;
+    for (const m of g0.moves({ verbose: true })) {
+      // (a check only puts the loss off, so it does not show that the piece could be kept)
+      if (m.from + m.to + (m.promotion || "") === mv.uci || m.san.includes("+")) continue;
+      g0.move(m);
+      kept = offer.net - pieceOffer(g0, moveTook(m)).net >= need;
+      g0.undo();
+      if (kept) break;
+    }
+    if (!kept) return null;
+    const takes = g.moves({ verbose: true }).filter((m) => m.to === offer.sq && m.captured);
+    if (offer.sq !== to) {
+      const even = takes.every((t) => {
+        g.move(t);
+        const mate = g.moves({ verbose: true }).some((m) => { g.move(m); const x = g.in_checkmate(); g.undo(); return x; });
+        const back = mate ? 0 : pieceOffer(g, 0).net;
+        g.undo();
+        return back >= offer.net;
+      });
+      if (even) return null;
+    }
+    return takes.sort((a, b) => VALUE[a.piece] - VALUE[b.piece]);
   }
 
   async function classify(ply) {
@@ -8128,8 +8170,10 @@ Object.entries({
     // Brilliant (Chess.com: a good piece sacrifice, the best or nearly the best move, not leaving you in a bad
     // position, and not when you were completely winning anyway). The quick look above is too shallow to judge a
     // sacrifice, which often pays off only several moves later, so a sacrifice that isn't plainly bad gets a deeper
-    // look: about 3 seconds, rare enough to cost little.
-    if (w && special && lossC < 8 && !new Chess(mv.fenAfter).in_checkmate() && isSacrifice(mv)) {
+    // look: about 4 seconds, rare enough to cost little. Last, the engine takes the offered piece and looks again: the
+    // sacrifice must still hold up once it is accepted.
+    let takes;
+    if (w && special && lossC < 8 && !new Chess(mv.fenAfter).in_checkmate() && (takes = sacrificeOf(mv))) {
       const top = await engineJob(() => runStockfish(w, mv.fenBefore, { movetime: 1800, multipv: 2, quiet: true }), true);
       const own = top.find((l) => l.pv[0] === mv.uci) || (await engineJob(() => runStockfish(w, mv.fenBefore, { movetime: 1200, multipv: 1, quiet: true, searchmoves: mv.uci }), true))[0];
       if (gen !== play.gen || play.moves[ply] !== mv) return;
@@ -8137,7 +8181,19 @@ Object.entries({
       const nearBest = top[0]?.pv[0] === mv.uci || ep(lineScore(top[0])) - ep(lineScore(own)) < 2;
       const fine = winPct(lineScore(own)) >= 40;
       const neededIt = !other || winPct(lineScore(other)) < 90;
-      if (own && nearBest && fine && neededIt) cls = "brilliant";
+      if (own && nearBest && fine && neededIt) {
+        let holds = true;
+        for (const t of takes.slice(0, 2)) {
+          const g = new Chess(mv.fenAfter);
+          g.move(t);
+          if (g.in_checkmate()) { holds = false; break; }
+          if (g.game_over()) continue;
+          const f = g.fen(), l = (await engineJob(() => runStockfish(w, f, { movetime: 900, multipv: 1, quiet: true }), true))[0];
+          if (gen !== play.gen || play.moves[ply] !== mv) return;
+          if (l && (winPct(lineScore(l)) < 40 || ep(lineScore(own)) - ep(lineScore(l)) > 8)) { holds = false; break; }
+        }
+        if (holds) cls = "brilliant";
+      }
     }
     // Checkmate on top of the winning chances: walking into a forced mate, or letting one slip, is never waved
     // through (the earlier extra rules about material are gone: Chess.com rates by expected points only)
@@ -8443,6 +8499,7 @@ Object.entries({
       bar.append(b);
     }
     bar.hidden = !btns.length;
+    refreshBestBtn();
   }
   function startRetry() {
     const list = retryList();
@@ -8703,6 +8760,7 @@ Object.entries({
     $("retryBtn").textContent = T(fix === 1 ? "Retry your mistake" : "Retry your {n} mistakes", { n: fix });
     $("pgnBtn").hidden = !play.moves.length;
     renderGraph();
+    refreshBestBtn();
   }
 
   // How each side played in the opening, the middlegame and the endgame, as in Chess.com's game summary: each phase
@@ -8752,7 +8810,10 @@ Object.entries({
   function refreshBestBtn() {
     const k = play.view ?? play.moves.length;
     const line = play.on && !play.retry && (play.imported || play.over || play.view != null) ? bestLineFor(k) : null;
-    $("bestLineBtn").hidden = !line && !play.line;
+    // The button keeps its place on every move and is only switched off, so nothing below it moves
+    $("coachSlot").hidden = !play.started && !play.moves.length;
+    $("bestLineBtn").hidden = !!play.retry;
+    $("bestLineBtn").disabled = !line && !play.line;
     $("bestLineBtn").textContent = T(play.line ? "Back to the game" : "Show best move");
   }
   function stopBestLine() {

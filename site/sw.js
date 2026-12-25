@@ -13,6 +13,8 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys()
     .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+    // the previous engine (Stockfish 17.1) is no longer used
+    .then(() => caches.open(CACHE)).then(async (c) => { for (const k of await c.keys()) if (k.url.includes("/stockfish-17")) await c.delete(k); })
     .then(() => self.clients.claim()));
 });
 

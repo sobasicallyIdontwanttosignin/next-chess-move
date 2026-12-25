@@ -6,7 +6,7 @@ window.NEXTMOVE_CONFIG = {
   ai: { endpoint: "" },
 
   // The chess engine, bundled with the app.
-  enginePath: "engine/stockfish-17.1-lite-single-03e3232.js",
+  enginePath: "engine/stockfish-18-lite-single.js",
   // Used only in browsers without WebAssembly, or if the engine above fails to start
   engineFallback: "engine/stockfish.asm.js",
 

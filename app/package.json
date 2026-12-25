@@ -5,7 +5,7 @@
   "scripts": {
     "build": "cd .. && bash build.sh",
     "sync": "npm run build && npx cap sync",
-    "assets": "npx capacitor-assets generate --iconBackgroundColor '#101a16' --iconBackgroundColorDark '#101a16' --splashBackgroundColor '#0a0f0d' --splashBackgroundColorDark '#0a0f0d'"
+    "assets": "npx capacitor-assets generate --iconBackgroundColor '#176b4b' --iconBackgroundColorDark '#176b4b' --splashBackgroundColor '#0a0f0d' --splashBackgroundColorDark '#0a0f0d'"
   },
   "dependencies": {
     "@capacitor-community/admob": "8.3.0",

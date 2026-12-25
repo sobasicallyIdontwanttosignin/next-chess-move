@@ -6,8 +6,8 @@ window.NEXTMOVE_CONFIG = {
   // and set the ANTHROPIC_API_KEY secret in Cloudflare (see README.md).
   ai: { endpoint: "" },
 
-  // The chess engine, served from this site: Stockfish 17.1 lite (WebAssembly, about 7 MB, loaded once).
-  enginePath: "engine/stockfish-17.1-lite-single-03e3232.js",
+  // The chess engine, served from this site: Stockfish 18 lite (WebAssembly, about 7 MB, loaded once).
+  enginePath: "engine/stockfish-18-lite-single.js",
   // Used only in browsers without WebAssembly, or if the engine above fails to start
   engineFallback: "engine/stockfish.asm.js",
 

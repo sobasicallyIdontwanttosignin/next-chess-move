@@ -110,7 +110,7 @@ Check your real numbers in the Anthropic Console (usage) and AdSense (estimated 
 ## Licenses
 
 - **Move sounds** (`src/sounds.js`): cut from "Keyboard Sound Satisfying" by yzaak on Pixabay, free for commercial use under the Pixabay Content License (no attribution required; the footer credits it anyway). The license doesn't allow selling or sharing the sound on its own, only inside a project like this one.
-- **Stockfish**: the site and app run Stockfish 17.1 lite (`site/engine/stockfish-17.1-lite-single-*.js` and `.wasm`, from the `stockfish` npm package 17.1.0), with Stockfish 10 (`site/engine/stockfish.asm.js`) as a backup for browsers without WebAssembly. Both are GPL-3.0. Its license is in `site/engine/LICENSE-stockfish.txt`, and the footer links to its source code, as the license requires.
+- **Stockfish**: the site and app run Stockfish 18 lite (`site/engine/stockfish-18-lite-single.js` and `.wasm`, from the `stockfish` npm package 18.0.8), with Stockfish 10 (`site/engine/stockfish.asm.js`) as a backup for browsers without WebAssembly. Both are GPL-3.0. Its license is in `site/engine/LICENSE-stockfish.txt`, and the footer links to its source code, as the license requires.
 - **Chess pieces**: the cburnett set, CC BY-SA 3.0 (credited in the footer).
 - **chess.js**: BSD-2-Clause, loaded from cdnjs.
 - **Three.js** r128 (the 3D board at the top): MIT, loaded from cdnjs on the website and bundled in the app (`app/static/js/three.min.js`).
