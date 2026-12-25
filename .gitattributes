@@ -1,0 +1,5 @@
+# Plain line endings in the repository; scripts keep them on every computer
+* text=auto
+*.sh text eol=lf
+gradlew text eol=lf
+*.keystore binary

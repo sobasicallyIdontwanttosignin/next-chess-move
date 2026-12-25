@@ -1,0 +1,24 @@
+{
+  "name": "next-chess-move-app",
+  "private": true,
+  "description": "Next Chess Move for Android, built with Capacitor from ../src (see GOOGLE-PLAY.md).",
+  "scripts": {
+    "build": "cd .. && bash build.sh",
+    "sync": "npm run build && npx cap sync",
+    "assets": "npx capacitor-assets generate --iconBackgroundColor '#101a16' --iconBackgroundColorDark '#101a16' --splashBackgroundColor '#0a0f0d' --splashBackgroundColorDark '#0a0f0d'"
+  },
+  "dependencies": {
+    "@capacitor-community/admob": "8.3.0",
+    "@capacitor/android": "8.6.0",
+    "@capacitor/core": "8.6.0",
+    "@capacitor/splash-screen": "8.0.2",
+    "@capacitor/status-bar": "8.0.4"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "3.0.5",
+    "@capacitor/cli": "8.6.0"
+  },
+  "allowScripts": {
+    "sharp@0.32.6": true
+  }
+}

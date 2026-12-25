@@ -1,0 +1,17 @@
+node_modules/
+.wrangler/
+.dev.vars
+
+# The app signing key: never upload it anywhere public
+signing/
+*.keystore
+*.jks
+
+# Made by build.sh, or leftovers from testing
+next-move.html
+site/photo-model.js
+site/_*
+*.zip
+parity-input.bin
+sounds-preview/
+.claude/

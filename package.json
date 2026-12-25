@@ -1,0 +1,16 @@
+{
+  "name": "next-move",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "bash build.sh",
+    "dev": "bash build.sh && wrangler pages dev",
+    "deploy": "bash build.sh && wrangler pages deploy"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.3.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.155.0"
+  }
+}

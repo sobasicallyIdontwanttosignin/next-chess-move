@@ -1,0 +1,28 @@
+# Codemagic cloud builds for Next Chess Move (codemagic.io): builds the Android app for Google Play.
+# Setup steps: GOOGLE-PLAY.md.
+workflows:
+  android-google-play:
+    name: Android app (.aab for Google Play)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    working_directory: app
+    environment:
+      android_signing:
+        # The name you give your keystore when you upload it in Codemagic → Team settings → Code signing identities
+        - next_chess_move_keystore
+      node: 22
+      java: 21
+    scripts:
+      - name: Install packages
+        script: npm ci
+      - name: Build the app files and copy them into the Android project
+        script: |
+          npm run build
+          npx cap sync android
+      - name: Build the .aab
+        script: |
+          cd android
+          chmod +x gradlew
+          ./gradlew bundleRelease
+    artifacts:
+      - android/app/build/outputs/bundle/release/*.aab

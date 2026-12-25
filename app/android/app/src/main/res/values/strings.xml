@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Next Chess Move</string>
+    <string name="title_activity_main">Next Chess Move</string>
+    <string name="package_name">com.getchessmove.app</string>
+    <string name="custom_url_scheme">com.getchessmove.app</string>
+    <!-- Google's test AdMob app ID: replace with your own AdMob Android app ID (see GOOGLE-PLAY.md) -->
+    <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
+</resources>

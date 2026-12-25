@@ -1,0 +1,10 @@
+name = "next-move"
+pages_build_output_dir = "site"
+compatibility_date = "2026-10-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Optional settings for functions/api/ai.js. Set the secret with:
+#   npx wrangler pages secret put ANTHROPIC_API_KEY
+[vars]
+# AI_MODEL = "claude-opus-5-5"
+# ALLOWED_ORIGIN = "https://your-site.pages.dev"

@@ -1,0 +1,21 @@
+{
+  "appId": "com.getchessmove.app",
+  "appName": "Next Chess Move",
+  "webDir": "www",
+  "backgroundColor": "#0a0f0d",
+  "android": {
+    "backgroundColor": "#0a0f0d"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 800,
+      "backgroundColor": "#0a0f0d",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#0a0f0d",
+      "overlaysWebView": true
+    }
+  }
+}

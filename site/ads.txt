@@ -1,0 +1,3 @@
+# Replace pub-0000000000000000 with your own AdSense publisher ID (the digits after "ca-").
+# AdSense shows this exact line for you under Sites > ads.txt.
+google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
