@@ -1146,7 +1146,7 @@ kbd { border-radius: 5px; }
     <div class="shortcuts solve-only"><span><kbd>C</kbd> calculate</span><span><kbd>P</kbd> play best move</span><span><kbd>F</kbd> flip</span><span><kbd>Ctrl</kbd>+<kbd>Z</kbd> undo</span></div>
     <div id="credits">Pieces: cburnett set (CC BY-SA 3.0). Engine: Stockfish 17.1, with Stockfish 10 as a backup. Board readers: small neural networks trained for this app; the photo reader builds on MobileNetV3 (torchvision, BSD-3) and learned from the chesscog dataset by Wölflein and Arandjelović (CC BY 4.0), the Roboflow 100 chess-pieces photos (CC BY 4.0), the “Chess Pieces Detection” photos by chess-detection-8s15a on Roboflow Universe (CC BY 4.0), and the real board photos of the <a href="https://doi.org/10.17632/wpp9xnbcp6.1" target="_blank" rel="noopener">“Annotated Image Dataset for Fenit”</a> by Harjanto, Oei and Susanto, Binus University (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>; cut into square crops for training). Move sound: cut from “Keyboard Sound Satisfying” by yzaak (Pixabay).</div>
     <div id="siteLinks" hidden></div>
-    <div class="build-tag">Build 2026-12-25 13:22</div>
+    <div class="build-tag">Build 2026-12-25 13:29</div>
   </footer>
 </div>
 
@@ -6768,7 +6768,7 @@ Object.entries({
     if (typeof PHOTO_MODEL !== "undefined") return Promise.resolve();
     return (photoModelLoad ||= new Promise((resolve, reject) => {
       const sc = document.createElement("script");
-      sc.src = "photo-model.js?v=2026-12-25 13:22".replace(/ /g, "_");
+      sc.src = "photo-model.js?v=2026-12-25 13:29".replace(/ /g, "_");
       sc.onload = () => typeof PHOTO_MODEL !== "undefined" ? resolve() : reject(new Error("photo model"));
       sc.onerror = () => { sc.remove(); reject(new Error("photo model")); };
       document.head.appendChild(sc);

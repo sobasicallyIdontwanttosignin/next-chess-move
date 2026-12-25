@@ -24,5 +24,5 @@ window.NEXTMOVE_CONFIG = {
   privacyUrl: "privacy.html",
 
   // The GPL requires the app's source code to be public. Put your GitHub repository address here.
-  sourceUrl: "",
+  sourceUrl: "https://github.com/sobasicallyIdontwanttosignin/next-chess-move",
 };
