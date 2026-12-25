@@ -804,6 +804,18 @@ h1.page-name { position: absolute; width: 1px; height: 1px; margin: -1px; paddin
 .scan .hit { fill: var(--arrow); opacity: .45; }
 @media (max-width: 880px) { .scan { max-width: 560px; margin-inline: auto; } }
 @media (max-width: 560px) { .hero-side { gap: 14px; } }
+/* The words beside the picture: what you do in large ivory-to-gold letters, a small gold divider, then what you get in the same letters in gold */
+.hero #intro { max-width: 30em; font-family: var(--font-display); text-wrap: pretty; color: var(--ink); font-size: 20px; line-height: 1.35; }
+#intro .in-lead { display: block; font-weight: 600; font-size: clamp(25px, 2.5vw, 34px); line-height: 1.2; letter-spacing: -.01em; padding-bottom: .12em; text-wrap: balance;
+  color: transparent; background: linear-gradient(105deg, #fffaf0 15%, var(--brass-hi) 65%, var(--brass)); -webkit-background-clip: text; background-clip: text; }
+#intro .in-rule { display: flex; align-items: center; gap: 10px; margin: 10px 0 11px; }
+#intro .in-rule::before, #intro .in-rule::after { content: ""; height: 1px; width: 64px; background: linear-gradient(90deg, transparent, #e0b25a); }
+#intro .in-rule::after { transform: scaleX(-1); }
+#intro .in-rule i { width: 7px; height: 7px; rotate: 45deg; background: #e0b25a; box-shadow: 0 0 10px rgba(220, 176, 90, .6); }
+#intro .in-sub { display: block; font-weight: 600; letter-spacing: -.01em; text-wrap: balance; font-size: clamp(19px, 1.6vw, 22px); color: #f0c873; }
+#intro:is(:lang(zh), :lang(ja), :lang(ko), :lang(hi), :lang(ar)) .in-sub { letter-spacing: 0; }
+#intro:is(:lang(zh), :lang(ja), :lang(ko), :lang(hi), :lang(ar)) .in-lead { letter-spacing: 0; line-height: 1.4; }
+@media (max-width: 880px) { .hero #intro { max-width: 560px; margin-inline: auto; text-align: center; } #intro .in-rule { justify-content: center; } }
 @media (prefers-reduced-motion: no-preference) {
   .scan .ph { animation: scPhone 8s infinite; }
   .scan .cam { animation: scCam 8s infinite; }
@@ -928,7 +940,7 @@ kbd { border-radius: 5px; }
     <div class="hero-side">
       <h1 class="page-name">Next Chess Move</h1>
       <svg class="scan" id="scanArt" viewBox="0 0 440 240" aria-hidden="true"></svg>
-      <p>Snap a screenshot or a photo, paste a FEN, or play a bot from 400 to 2400 Elo. Stockfish finds the best move, and the coach rates every move you make.</p>
+      <p id="intro">Snap a screenshot or a photo, paste a FEN, or play a bot from 400 to 2400 Elo. Stockfish finds the best move, and the coach rates every move you make.</p>
       <div class="chips" hidden><span class="chip">Stockfish 18</span><span class="chip g">Screenshots, photos and FEN</span><span class="chip">Bot with move ratings</span><span class="chip">Free, no sign-up</span></div>
     </div>
   </header>
@@ -1156,7 +1168,7 @@ kbd { border-radius: 5px; }
     <div class="shortcuts solve-only"><span><kbd>C</kbd> calculate</span><span><kbd>P</kbd> play best move</span><span><kbd>F</kbd> flip</span><span><kbd>Ctrl</kbd>+<kbd>Z</kbd> undo</span></div>
     <div id="credits">Pieces: cburnett set (CC BY-SA 3.0). Engine: Stockfish 18, with Stockfish 10 as a backup. Board readers: small neural networks trained for this app; the photo reader builds on MobileNetV3 (torchvision, BSD-3) and learned from the chesscog dataset by Wölflein and Arandjelović (CC BY 4.0), the Roboflow 100 chess-pieces photos (CC BY 4.0), the “Chess Pieces Detection” photos by chess-detection-8s15a on Roboflow Universe (CC BY 4.0), and the real board photos of the <a href="https://doi.org/10.17632/wpp9xnbcp6.1" target="_blank" rel="noopener">“Annotated Image Dataset for Fenit”</a> by Harjanto, Oei and Susanto, Binus University (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>; cut into square crops for training). Move sound: cut from “Keyboard Sound Satisfying” by yzaak (Pixabay).</div>
     <div id="siteLinks" hidden></div>
-    <div class="build-tag">Build 2026-12-25 17:46</div>
+    <div class="build-tag">Build 2026-12-25 19:50</div>
   </footer>
 </div>
 
@@ -5454,6 +5466,16 @@ Object.entries({
     });
   }
   translatePage();
+  // The intro is two sentences in every language: the first is set large, the second in gold under a divider
+  {
+    const p = $("intro"), m = p.textContent.trim().match(/^(.+?[.。।])\s*(.+)$/s);
+    if (m) {
+      const el = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; e.textContent = text; return e; };
+      const rule = el("span", "in-rule", "");
+      rule.setAttribute("aria-hidden", "true"); rule.append(document.createElement("i"));
+      p.replaceChildren(el("span", "in-lead", m[1]), " ", rule, el("span", "in-sub", m[2]));
+    }
+  }
   const langMenu = $("langMenu"), langBtn = $("langBtn");
   Object.entries(I18N).forEach(([code, d]) => {
     const b = document.createElement("button");
@@ -6783,7 +6805,7 @@ Object.entries({
     if (typeof PHOTO_MODEL !== "undefined") return Promise.resolve();
     return (photoModelLoad ||= new Promise((resolve, reject) => {
       const sc = document.createElement("script");
-      sc.src = "photo-model.js?v=2026-12-25 17:46".replace(/ /g, "_");
+      sc.src = "photo-model.js?v=2026-12-25 19:50".replace(/ /g, "_");
       sc.onload = () => typeof PHOTO_MODEL !== "undefined" ? resolve() : reject(new Error("photo model"));
       sc.onerror = () => { sc.remove(); reject(new Error("photo model")); };
       document.head.appendChild(sc);
