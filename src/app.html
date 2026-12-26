@@ -65,7 +65,7 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
 /* Top bar */
 .top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
 .brand { display: flex; align-items: center; gap: 10px; font: 400 22px/1 var(--font-display); letter-spacing: .005em; color: var(--ink); }
-.brand img { width: 30px; height: 30px; padding: 3px; border-radius: 9px; background: radial-gradient(circle at 35% 30%, var(--brass-hi), var(--brass) 55%, var(--brass-lo)); box-shadow: inset 0 1px 0 rgba(255,255,255,.4), 0 6px 14px -6px rgba(220,176,90,.6); }
+.brand img { width: 34px; height: 34px; display: block; border-radius: 8px; box-shadow: 0 6px 14px -6px rgba(0, 0, 0, .7); }
 .top-tools { position: relative; display: flex; gap: 8px; }
 .icon-btn { width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); display: grid; place-items: center; cursor: pointer; transition: color .15s, border-color .15s, background .15s; }
 .icon-btn:hover { color: var(--ink); border-color: var(--line-2); background: var(--surface-2); }
@@ -688,7 +688,7 @@ body::before { opacity: .26; mix-blend-mode: overlay;
 /* Header */
 .top { border-bottom-color: rgba(255, 255, 255, .08); }
 .brand { font: 600 24px/1 var(--font-display); letter-spacing: .005em; }
-.brand img { background: linear-gradient(180deg, #f6efdf, #ddcfb0); border-radius: 8px; box-shadow: inset 0 1px 0 #fff, 0 4px 10px -4px rgba(0, 0, 0, .7); }
+@media (max-width: 400px) { .brand { font-size: 20.5px; gap: 8px; } }
 .icon-btn { border-radius: 10px; background: rgba(0, 0, 0, .18); border-color: var(--line-2); }
 .menu { background: #1a211e; border-radius: 12px; }
 .menu .mh { font: 600 12px var(--font-body); letter-spacing: .02em; text-transform: none; }
@@ -1273,7 +1273,8 @@ kbd { border-radius: 5px; }
     on: false, started: false, over: false, busy: false, gen: 0, g: null, color: "w", pick: "w", elo: 1200,
     moves: [], evals: [], evalLines: [], badge: null, arrow: null, solveSnap: null, view: null, startFen: null,
   };
-  $("brand").insertAdjacentHTML("afterbegin", `<img src="${PIECES.N}" alt="">`);
+  // the app's icon (the same drawing as site/icon.svg), built in so it shows everywhere
+  $("brand").insertAdjacentHTML("afterbegin", `<img src="data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1f8a62"/><stop offset="1" stop-color="#0b3d2c"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#g)"/><path d="M66 158V110Q66 66 110 66H158M354 66H402Q446 66 446 110V158M446 354V402Q446 446 402 446H354M158 446H110Q66 446 66 402V354" fill="none" stroke="#f5c863" stroke-width="30" stroke-linecap="round"/><g transform="translate(0 -11)"><path d="M256 116V176M230 142H282" stroke="#fff" stroke-width="22" stroke-linecap="round" fill="none"/><g fill="#fff"><path d="M256 166C274 166 288 178 292 190C318 180 348 192 346 222C344 246 318 262 306 284H206C194 262 168 246 166 222C164 192 194 180 220 190C224 178 238 166 256 166Z"/><rect x="190" y="292" width="132" height="22" rx="11"/><path d="M212 322H300C302 340 312 352 326 362H186C200 352 210 340 212 322Z"/><rect x="164" y="366" width="184" height="32" rx="13"/></g></g></svg>')}" alt="">`);
   // The scan picture at the top: a board on a table, and a phone whose screen turns the photo into a clean board.
   // The position is a back-rank mate: the rook on e5 goes to e8.
   (() => {
