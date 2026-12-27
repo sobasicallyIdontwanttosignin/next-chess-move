@@ -804,18 +804,12 @@ h1.page-name { position: absolute; width: 1px; height: 1px; margin: -1px; paddin
 .scan .hit { fill: var(--arrow); opacity: .45; }
 @media (max-width: 880px) { .scan { max-width: 560px; margin-inline: auto; } }
 @media (max-width: 560px) { .hero-side { gap: 14px; } }
-/* The words beside the picture: what you do in large ivory-to-gold letters, a small gold divider, then what you get in the same letters in gold */
+/* The words beside the picture: what you can do here, in large ivory-to-gold letters */
 .hero #intro { max-width: 30em; font-family: var(--font-display); text-wrap: pretty; color: var(--ink); font-size: 20px; line-height: 1.35; }
 #intro .in-lead { display: block; font-weight: 600; font-size: clamp(25px, 2.5vw, 34px); line-height: 1.2; letter-spacing: -.01em; padding-bottom: .12em; text-wrap: balance;
-  color: transparent; background: linear-gradient(105deg, #fffaf0 15%, var(--brass-hi) 65%, var(--brass)); -webkit-background-clip: text; background-clip: text; }
-#intro .in-rule { display: flex; align-items: center; gap: 10px; margin: 10px 0 11px; }
-#intro .in-rule::before, #intro .in-rule::after { content: ""; height: 1px; width: 64px; background: linear-gradient(90deg, transparent, #e0b25a); }
-#intro .in-rule::after { transform: scaleX(-1); }
-#intro .in-rule i { width: 7px; height: 7px; rotate: 45deg; background: #e0b25a; box-shadow: 0 0 10px rgba(220, 176, 90, .6); }
-#intro .in-sub { display: block; font-weight: 600; letter-spacing: -.01em; text-wrap: balance; font-size: clamp(19px, 1.6vw, 22px); color: #f0c873; }
-#intro:is(:lang(zh), :lang(ja), :lang(ko), :lang(hi), :lang(ar)) .in-sub { letter-spacing: 0; }
+  color: transparent; background: linear-gradient(105deg, #fffaf0 15%, #f5d58c 60%, #e0ad4c); -webkit-background-clip: text; background-clip: text; }
 #intro:is(:lang(zh), :lang(ja), :lang(ko), :lang(hi), :lang(ar)) .in-lead { letter-spacing: 0; line-height: 1.4; }
-@media (max-width: 880px) { .hero #intro { max-width: 560px; margin-inline: auto; text-align: center; } #intro .in-rule { justify-content: center; } }
+@media (max-width: 880px) { .hero #intro { max-width: 560px; margin-inline: auto; text-align: center; } }
 @media (prefers-reduced-motion: no-preference) {
   .scan .ph { animation: scPhone 8s infinite; }
   .scan .cam { animation: scCam 8s infinite; }
@@ -940,7 +934,7 @@ kbd { border-radius: 5px; }
     <div class="hero-side">
       <h1 class="page-name">Next Chess Move</h1>
       <svg class="scan" id="scanArt" viewBox="0 0 440 240" aria-hidden="true"></svg>
-      <p id="intro">Snap a screenshot or a photo, paste a FEN, or play a bot from 400 to 2400 Elo. Stockfish finds the best move, and the coach rates every move you make.</p>
+      <p id="intro"><span class="in-lead">Find the best move, play a bot from 400 to 2400 Elo or analyze your games.</span></p>
       <div class="chips" hidden><span class="chip">Stockfish 18</span><span class="chip g">Screenshots, photos and FEN</span><span class="chip">Bot with move ratings</span><span class="chip">Free, no sign-up</span></div>
     </div>
   </header>
@@ -1168,7 +1162,7 @@ kbd { border-radius: 5px; }
     <div class="shortcuts solve-only"><span><kbd>C</kbd> calculate</span><span><kbd>P</kbd> play best move</span><span><kbd>F</kbd> flip</span><span><kbd>Ctrl</kbd>+<kbd>Z</kbd> undo</span></div>
     <div id="credits">Pieces: cburnett set (CC BY-SA 3.0). Engine: Stockfish 18, with Stockfish 10 as a backup. Board readers: small neural networks trained for this app; the photo reader builds on MobileNetV3 (torchvision, BSD-3) and learned from the chesscog dataset by Wölflein and Arandjelović (CC BY 4.0), the Roboflow 100 chess-pieces photos (CC BY 4.0), the “Chess Pieces Detection” photos by chess-detection-8s15a on Roboflow Universe (CC BY 4.0), and the real board photos of the <a href="https://doi.org/10.17632/wpp9xnbcp6.1" target="_blank" rel="noopener">“Annotated Image Dataset for Fenit”</a> by Harjanto, Oei and Susanto, Binus University (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>; cut into square crops for training). Move sound: cut from “Keyboard Sound Satisfying” by yzaak (Pixabay).</div>
     <div id="siteLinks" hidden></div>
-    <div class="build-tag">Build 2026-12-27 10:39</div>
+    <div class="build-tag">Build 2026-12-27 13:12</div>
   </footer>
 </div>
 
@@ -2993,7 +2987,7 @@ for (const [code, list] of Object.entries(END_TEXTS)) END_KEYS.forEach((k, i) =>
 // Hero, bots, promotion and the step-through review
 const POLISH_KEYS = [
   "Every move,", "in focus.",
-  "Snap a screenshot or a photo, paste a FEN, or play a bot from 400 to 2400 Elo. Stockfish finds the best move, and the coach rates every move you make.",
+  "Find the best move, play a bot from 400 to 2400 Elo or analyze your games.",
   "Screenshots, photos and FEN", "Bot with move ratings",
   "Evaluation over the game", "First move", "Previous move", "Next move", "Back to the game", "Promote to", "Show this move",
   "Just learned how the pieces move, and often leaves them hanging.", "Knows the basics, but still misses simple tactics.",
@@ -3003,7 +2997,7 @@ const POLISH_KEYS = [
 ];
 const POLISH_TEXTS = {
   tr: ["Her hamle,", "net bir bakışla.",
-    "Bir ekran görüntüsü ya da fotoğraf yükle, FEN yapıştır ya da 400 ile 2400 Elo arası bir bota karşı oyna. Stockfish en iyi hamleyi bulur, koç da yaptığın her hamleyi puanlar.",
+    "En iyi hamleyi bul, 400 ile 2400 Elo arası bir bota karşı oyna ya da oyunlarını analiz et.",
     "Ekran görüntüsü, fotoğraf ve FEN", "Hamle puanlamalı bot",
     "Oyun boyunca değerlendirme", "İlk hamle", "Önceki hamle", "Sonraki hamle", "Oyuna dön", "Terfi ettir", "Bu hamleyi göster",
     "Taşların nasıl gittiğini yeni öğrendi ve sık sık taşlarını açıkta bırakır.", "Temelleri biliyor ama basit taktikleri hâlâ kaçırıyor.",
@@ -3011,7 +3005,7 @@ const POLISH_TEXTS = {
     "Güçlü ve sabırlı. Nadiren bir şey verir.", "Usta seviyesi. En iyi oyununu getir.",
     "Canlı pozisyon", "Hamle {n} / {t}"],
   es: ["Cada jugada,", "bien enfocada.",
-    "Sube una captura o una foto, pega un FEN o juega contra un bot de 400 a 2400 Elo. Stockfish encuentra la mejor jugada y el entrenador valora cada jugada que hagas.",
+    "Encuentra la mejor jugada, juega contra un bot de 400 a 2400 Elo o analiza tus partidas.",
     "Capturas, fotos y FEN", "Bot con valoración de jugadas",
     "Evaluación a lo largo de la partida", "Primera jugada", "Jugada anterior", "Jugada siguiente", "Volver a la partida", "Coronar en", "Ver esta jugada",
     "Acaba de aprender cómo se mueven las piezas y a menudo las deja colgando.", "Conoce lo básico, pero aún se le escapan tácticas sencillas.",
@@ -3019,7 +3013,7 @@ const POLISH_TEXTS = {
     "Fuerte y paciente. Casi nunca regala nada.", "Nivel de maestro. Trae tu mejor juego.",
     "Posición actual", "Jugada {n} de {t}"],
   pt: ["Cada lance,", "em foco.",
-    "Envie uma captura de tela ou uma foto, cole um FEN ou jogue contra um bot de 400 a 2400 Elo. O Stockfish encontra o melhor lance e o treinador avalia cada lance que você faz.",
+    "Encontre o melhor lance, jogue contra um bot de 400 a 2400 de Elo ou analise suas partidas.",
     "Capturas, fotos e FEN", "Bot com avaliação de lances",
     "Avaliação ao longo da partida", "Primeiro lance", "Lance anterior", "Próximo lance", "Voltar à partida", "Promover a", "Mostrar este lance",
     "Acabou de aprender como as peças se movem e muitas vezes as deixa penduradas.", "Conhece o básico, mas ainda deixa passar táticas simples.",
@@ -3027,7 +3021,7 @@ const POLISH_TEXTS = {
     "Forte e paciente. Raramente entrega alguma coisa.", "Nível de mestre. Traga o seu melhor jogo.",
     "Posição atual", "Lance {n} de {t}"],
   fr: ["Chaque coup,", "net et précis.",
-    "Importez une capture ou une photo, collez un FEN ou jouez contre un bot de 400 à 2400 Elo. Stockfish trouve le meilleur coup et le coach note chacun de vos coups.",
+    "Trouvez le meilleur coup, jouez contre un bot de 400 à 2400 Elo ou analysez vos parties.",
     "Captures, photos et FEN", "Bot avec notation des coups",
     "Évaluation au fil de la partie", "Premier coup", "Coup précédent", "Coup suivant", "Revenir à la partie", "Promouvoir en", "Afficher ce coup",
     "Vient d'apprendre la marche des pièces et les laisse souvent en prise.", "Connaît les bases, mais rate encore des tactiques simples.",
@@ -3035,7 +3029,7 @@ const POLISH_TEXTS = {
     "Fort et patient. Ne lâche presque rien.", "Niveau maître. Donnez le meilleur de vous-même.",
     "Position actuelle", "Coup {n} sur {t}"],
   de: ["Jeder Zug,", "scharf im Blick.",
-    "Lade einen Screenshot oder ein Foto hoch, füge eine FEN ein oder spiele gegen einen Bot von 400 bis 2400 Elo. Stockfish findet den besten Zug, und der Trainer bewertet jeden deiner Züge.",
+    "Finde den besten Zug, spiele gegen einen Bot von 400 bis 2400 Elo oder analysiere deine Partien.",
     "Screenshots, Fotos und FEN", "Bot mit Zugbewertung",
     "Bewertung über die Partie", "Erster Zug", "Vorheriger Zug", "Nächster Zug", "Zurück zur Partie", "Umwandeln in", "Diesen Zug zeigen",
     "Hat gerade gelernt, wie die Figuren ziehen, und lässt sie oft hängen.", "Kennt die Grundlagen, übersieht aber noch einfache Taktiken.",
@@ -3043,7 +3037,7 @@ const POLISH_TEXTS = {
     "Stark und geduldig. Verschenkt kaum etwas.", "Meisterstärke. Gib alles, was du hast.",
     "Aktuelle Stellung", "Zug {n} von {t}"],
   it: ["Ogni mossa,", "a fuoco.",
-    "Carica uno screenshot o una foto, incolla un FEN o gioca contro un bot da 400 a 2400 Elo. Stockfish trova la mossa migliore e l'allenatore valuta ogni tua mossa.",
+    "Trova la mossa migliore, gioca contro un bot da 400 a 2400 Elo o analizza le tue partite.",
     "Screenshot, foto e FEN", "Bot con valutazione delle mosse",
     "Valutazione durante la partita", "Prima mossa", "Mossa precedente", "Mossa successiva", "Torna alla partita", "Promuovi a", "Mostra questa mossa",
     "Ha appena imparato come si muovono i pezzi e spesso li lascia in presa.", "Conosce le basi, ma si lascia ancora sfuggire tattiche semplici.",
@@ -3051,7 +3045,7 @@ const POLISH_TEXTS = {
     "Forte e paziente. Concede pochissimo.", "Livello da maestro. Dai il meglio di te.",
     "Posizione attuale", "Mossa {n} di {t}"],
   ru: ["Каждый ход —", "в фокусе.",
-    "Загрузите скриншот или фото, вставьте FEN или сыграйте с ботом от 400 до 2400 Эло. Stockfish найдёт лучший ход, а тренер оценит каждый ваш ход.",
+    "Найдите лучший ход, сыграйте с ботом от 400 до 2400 Эло или разберите свои партии.",
     "Скриншоты, фото и FEN", "Бот с оценкой ходов",
     "Оценка по ходу партии", "Первый ход", "Предыдущий ход", "Следующий ход", "Вернуться к партии", "Превратить в", "Показать этот ход",
     "Только что выучил, как ходят фигуры, и часто их зевает.", "Знает основы, но всё ещё пропускает простые тактические удары.",
@@ -3500,7 +3494,7 @@ Object.assign(I18N, {
     "By the 50-move rule.": "50 回合规则。",
     "Every move,": "每一步棋，",
     "in focus.": "都看得清。",
-    "Snap a screenshot or a photo, paste a FEN, or play a bot from 400 to 2400 Elo. Stockfish finds the best move, and the coach rates every move you make.": "截图或拍照、粘贴 FEN，或与 400 到 2400 Elo 的机器人对弈。Stockfish 找出最佳着法，教练为你的每一步棋评分。",
+    "Find the best move, play a bot from 400 to 2400 Elo or analyze your games.": "找到最佳着法，与 400 到 2400 Elo 的机器人对弈，或分析你的对局。",
     "Screenshots, photos and FEN": "截图、照片和 FEN",
     "Bot with move ratings": "带着法评分的机器人",
     "Evaluation over the game": "整盘对局的评估曲线",
@@ -3939,7 +3933,7 @@ Object.assign(I18N, {
     "By the 50-move rule.": "50手ルール。",
     "Every move,": "すべての手を、",
     "in focus.": "はっきりと。",
-    "Snap a screenshot or a photo, paste a FEN, or play a bot from 400 to 2400 Elo. Stockfish finds the best move, and the coach rates every move you make.": "スクショや写真を撮る、FEN を貼る、または Elo 400〜2400 のボットと対局。Stockfish が最善手を見つけ、コーチがあなたの毎手を評価します。",
+    "Find the best move, play a bot from 400 to 2400 Elo or analyze your games.": "最善手を見つける、Elo 400〜2400 のボットと対局する、自分の対局を解析する。",
     "Screenshots, photos and FEN": "スクショ、写真、FEN",
     "Bot with move ratings": "手の評価付きのボット",
     "Evaluation over the game": "対局を通した評価値",
@@ -4378,7 +4372,7 @@ Object.assign(I18N, {
     "By the 50-move rule.": "50수 규칙.",
     "Every move,": "모든 수를,",
     "in focus.": "선명하게.",
-    "Snap a screenshot or a photo, paste a FEN, or play a bot from 400 to 2400 Elo. Stockfish finds the best move, and the coach rates every move you make.": "스크린샷이나 사진을 찍거나, FEN을 붙여넣거나, Elo 400~2400의 봇과 대국하세요. Stockfish가 최선의 수를 찾고, 코치가 당신의 모든 수를 평가합니다.",
+    "Find the best move, play a bot from 400 to 2400 Elo or analyze your games.": "최선의 수를 찾고, Elo 400~2400의 봇과 대국하거나 내 게임을 분석하세요.",
     "Screenshots, photos and FEN": "스크린샷, 사진, FEN",
     "Bot with move ratings": "수 평가가 있는 봇",
     "Evaluation over the game": "게임 전체의 평가 그래프",
@@ -4817,7 +4811,7 @@ Object.assign(I18N, {
     "By the 50-move rule.": "50-चाल नियम से।",
     "Every move,": "हर चाल,",
     "in focus.": "साफ़ नज़र में।",
-    "Snap a screenshot or a photo, paste a FEN, or play a bot from 400 to 2400 Elo. Stockfish finds the best move, and the coach rates every move you make.": "स्क्रीनशॉट या फ़ोटो लें, FEN चिपकाएँ, या 400 से 2400 Elo तक के बॉट से खेलें। Stockfish सबसे अच्छी चाल ढूँढता है, और कोच आपकी हर चाल को रेट करता है।",
+    "Find the best move, play a bot from 400 to 2400 Elo or analyze your games.": "सबसे अच्छी चाल खोजें, 400 से 2400 Elo के बॉट से खेलें या अपने खेलों का विश्लेषण करें।",
     "Screenshots, photos and FEN": "स्क्रीनशॉट, फ़ोटो और FEN",
     "Bot with move ratings": "चाल रेटिंग वाला बॉट",
     "Evaluation over the game": "पूरे खेल का मूल्यांकन",
@@ -5256,7 +5250,7 @@ Object.assign(I18N, {
     "By the 50-move rule.": "بقاعدة الخمسين نقلة.",
     "Every move,": "كل نقلة،",
     "in focus.": "تحت المجهر.",
-    "Snap a screenshot or a photo, paste a FEN, or play a bot from 400 to 2400 Elo. Stockfish finds the best move, and the coach rates every move you make.": "التقط لقطة شاشة أو صورة، أو الصق FEN، أو العب ضد روبوت من 400 إلى 2400 Elo. يجد Stockfish أفضل نقلة، ويقيّم المدرب كل نقلة تلعبها.",
+    "Find the best move, play a bot from 400 to 2400 Elo or analyze your games.": "اعثر على أفضل نقلة، أو العب ضد روبوت من 400 إلى 2400 Elo، أو حلّل مبارياتك.",
     "Screenshots, photos and FEN": "لقطات شاشة وصور وFEN",
     "Bot with move ratings": "روبوت مع تقييم النقلات",
     "Evaluation over the game": "التقييم على مدار اللعبة",
@@ -5469,16 +5463,6 @@ for (const t of Object.values(I18N)) if (t["Back to the game"]) t["Back to match
     });
   }
   translatePage();
-  // The intro is two sentences in every language: the first is set large, the second in gold under a divider
-  {
-    const p = $("intro"), m = p.textContent.trim().match(/^(.+?[.。।])\s*(.+)$/s);
-    if (m) {
-      const el = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; e.textContent = text; return e; };
-      const rule = el("span", "in-rule", "");
-      rule.setAttribute("aria-hidden", "true"); rule.append(document.createElement("i"));
-      p.replaceChildren(el("span", "in-lead", m[1]), " ", rule, el("span", "in-sub", m[2]));
-    }
-  }
   const langMenu = $("langMenu"), langBtn = $("langBtn");
   Object.entries(I18N).forEach(([code, d]) => {
     const b = document.createElement("button");
@@ -6809,7 +6793,7 @@ for (const t of Object.values(I18N)) if (t["Back to the game"]) t["Back to match
     if (typeof PHOTO_MODEL !== "undefined") return Promise.resolve();
     return (photoModelLoad ||= new Promise((resolve, reject) => {
       const sc = document.createElement("script");
-      sc.src = "photo-model.js?v=2026-12-27 10:39".replace(/ /g, "_");
+      sc.src = "photo-model.js?v=2026-12-27 13:12".replace(/ /g, "_");
       sc.onload = () => typeof PHOTO_MODEL !== "undefined" ? resolve() : reject(new Error("photo model"));
       sc.onerror = () => { sc.remove(); reject(new Error("photo model")); };
       document.head.appendChild(sc);
