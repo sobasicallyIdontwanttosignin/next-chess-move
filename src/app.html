@@ -3719,12 +3719,19 @@ kbd { border-radius: 5px; }
   }
   segment("playColorSeg", (v) => { pickColor(v); save(); });
 
-  // The squares that carry a rating badge: the last two moves, so your rating stays up while the bot answers
+  // The squares that carry a rating badge. During a game against the bot only your own last move has one: it appears
+  // before the bot answers (never after), and stays while your piece is still there
+  const liveGame = () => play.started && !play.over && !play.imported;
   function playMarks() {
     const out = new Map();
     if (play.line) return out;
     if (play.tryout) { const mv = play.tryout.moves[play.tryout.moves.length - 1]; if (mv.cls) out.set(sqIndex(mv.uci.slice(2, 4)), mv); return out; }
-    for (const mv of play.moves.slice(0, play.view ?? play.moves.length).slice(play.view == null ? -2 : -1)) if (mv.cls) out.set(sqIndex(mv.uci.slice(2, 4)), mv);
+    if (liveGame() && play.view == null) {
+      const n = play.moves.length, k = play.moves[n - 1]?.color === play.color ? n - 1 : n - 2, mv = play.moves[k], to = mv?.uci.slice(2, 4);
+      if (mv?.cls && (k === n - 1 || mv.shown) && play.g.get(to)?.color === play.color) out.set(sqIndex(to), mv);
+      return out;
+    }
+    for (const mv of play.moves.slice(0, play.view ?? play.moves.length).slice(play.view == null && play.imported ? -2 : -1)) if (mv.cls) out.set(sqIndex(mv.uci.slice(2, 4)), mv);
     return out;
   }
   function syncPlayBoard() {
@@ -3808,12 +3815,13 @@ kbd { border-radius: 5px; }
     }
     tock(!!m.captured);
     renderReview();
-    classify(ply);
+    const rating = classify(ply);
     trackEval(ply + 1);
     if (play.g.game_over()) { endGame(false); return; }
-    if (play.g.turn() !== play.color) botTurn(); else { playStatus("Your move."); refreshPlayButtons(); }
+    if (play.g.turn() !== play.color) botTurn(rating); else { playStatus("Your move."); refreshPlayButtons(); }
   }
-  async function botTurn() {
+  // rating: your move being rated. The bot answers only once its rating, and the Brilliant celebration, have been shown
+  async function botTurn(rating) {
     const gen = play.gen, t0 = Date.now();
     play.busy = true; refreshPlayButtons(); renderBars();
     playStatus("The bot is thinking…", true);
@@ -3821,6 +3829,18 @@ kbd { border-radius: 5px; }
     const u = await botPick(fenBefore);
     const think = 1000 + Math.random() * 900;
     await new Promise((r) => setTimeout(r, Math.max(0, think - (Date.now() - t0))));
+    if (rating) {
+      const mine = play.moves[play.moves.length - 1];
+      // (never stuck on it: if the engine fails, the bot plays on and that rating stays off the board)
+      await Promise.race([rating.catch(() => {}), new Promise((r) => setTimeout(r, 15000))]);
+      if (gen !== play.gen) return;
+      if (mine?.cls) {
+        const show = mine.cls === "brilliant" && !reduceMotion ? 3200 : 700;
+        await new Promise((r) => setTimeout(r, Math.max(0, show - (performance.now() - (mine.ratedAt || 0)))));
+        // on a slow phone the celebration can start late: let it finish
+        for (let i = 0; i < 30 && gen === play.gen && document.querySelector(".bril-stage"); i++) await new Promise((r) => setTimeout(r, 100));
+      }
+    }
     if (gen !== play.gen) return;
     play.busy = false;
     let m = u && play.g.move(uciMove(u));
@@ -4007,7 +4027,7 @@ kbd { border-radius: 5px; }
     mv.cls = cls;
     if (src !== play) { ratedTry(mv, cls, before, after, src); return; }
     queueMicrotask(refreshBestBtn);
-    mv.acc = acc;
+    mv.acc = acc; mv.ratedAt = performance.now();
     render();
     renderReview();
     if (play.imported) importProgress();
@@ -4016,14 +4036,6 @@ kbd { border-radius: 5px; }
     if (play.tryout) return;
     const onScreen = play.view ?? (play.imported ? play.moves.length : -1);
     if (play.moves[onScreen - 1] === mv) coach(cls, mv.note || T(CLS_LABEL[cls]) + ": " + mv.san);
-    else if (!play.imported && (cls === "mistake" || cls === "miss" || cls === "blunder")) {
-      // a hint for the punishing move, without giving it away
-      const reply = after?.[0]?.pv[0] && new Chess(mv.fenAfter).move(uciMove(after[0].pv[0]));
-      const hint = after?.[0]?.mate > 0 ? T("There is a checkmate for you. Can you find it?")
-        : reply?.captured ? T("Something is left undefended. Look for a capture.")
-        : T("Can you punish it?");
-      coach(cls, T(cls === "blunder" ? "The bot's move {m} is a blunder." : "The bot's move {m} is a mistake.", { m: mv.san }) + " " + hint);
-    }
   }
   function coachOnPlayer(mv, before, after, cls, src = play) {
     const key = {
@@ -4055,7 +4067,8 @@ kbd { border-radius: 5px; }
       if (idea) text += " " + idea;
     }
     mv.note = text;
-    if (!play.imported && !play.tryout) coach(cls, text);
+    // a rating that comes after the bot has already answered stays out of the coach's line
+    if (!play.imported && !play.tryout && !(liveGame() && play.moves[play.moves.length - 1] !== mv)) coach(cls, text);
   }
 
   // ---------- trying other moves while reviewing ----------
@@ -4908,8 +4921,8 @@ kbd { border-radius: 5px; }
       else { state.board = fromPlacement(START); state.last = null; setColor(play.pick === "b" ? "b" : "w"); setEval(0, ""); }
       render(); renderReview(); refreshPlayButtons();
       if (play.started && !play.over) {
-        play.moves.forEach((mv, i) => classify(i));
-        if (play.g.turn() !== play.color && !play.busy) botTurn(); else playStatus(playerToMove() ? "Your move." : "");
+        const ratings = play.moves.map((mv, i) => classify(i));
+        if (play.g.turn() !== play.color && !play.busy) botTurn(ratings[ratings.length - 1]); else playStatus(playerToMove() ? "Your move." : "");
       }
     } else {
       if (play.tryout) coach(null, T("Review ready. Step through the moves or tap one in the list."));
