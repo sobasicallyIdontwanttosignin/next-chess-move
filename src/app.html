@@ -1393,7 +1393,7 @@ kbd { border-radius: 5px; }
         if (!mark.shown) {
           b.classList.add("pop"); mark.shown = true;
           // only on the live position: stepping back through the game never starts the celebration
-          if (mark.cls === "brilliant" && play.view == null) requestAnimationFrame(() => brilliantFx(i));
+          if (mark.cls === "brilliant" && (play.tryout || play.view == null)) requestAnimationFrame(() => brilliantFx(i));
         }
         el.append(b);
       }
@@ -1420,7 +1420,7 @@ kbd { border-radius: 5px; }
     if (state.selected == null) return set;
     const p = state.board[state.selected]; if (!p) return set;
     if (play.on) {
-      if (playerToMove()) for (const m of moveGame().moves({ square: sqName(state.selected), verbose: true })) set.add(sqIndex(m.to));
+      if (playerToMove() || canTry()) for (const m of moveGame().moves({ square: sqName(state.selected), verbose: true })) set.add(sqIndex(m.to));
       return set;
     }
     const g = gameFor(isWhite(p) ? "w" : "b"); if (!g) return set;
@@ -3707,7 +3707,10 @@ kbd { border-radius: 5px; }
   }
 
   const playerToMove = () => play.retry ? !play.retry.busy && !play.retry.solved : play.on && play.started && !play.over && !play.busy && play.view == null && play.g.turn() === play.color;
-  const moveGame = () => play.retry ? play.retry.g : play.g;
+  // Once a game is over (or was loaded for review), any other move can be tried on the position being shown
+  const canTry = () => play.on && play.started && play.over && !play.retry && !play.line;
+  const shownFen = () => { const k = play.view ?? play.moves.length; return k ? play.moves[k - 1].fenAfter : play.startFen; };
+  const moveGame = () => play.retry ? play.retry.g : canTry() ? play.tryout?.g || new Chess(shownFen()) : play.g;
   function playStatus(t, busy) {
     const s = $("playStatus");
     s.textContent = "";
@@ -3736,13 +3739,14 @@ kbd { border-radius: 5px; }
   function playMarks() {
     const out = new Map();
     if (play.line) return out;
+    if (play.tryout) { const mv = play.tryout.moves[play.tryout.moves.length - 1]; if (mv.cls) out.set(sqIndex(mv.uci.slice(2, 4)), mv); return out; }
     for (const mv of play.moves.slice(0, play.view ?? play.moves.length).slice(play.view == null ? -2 : -1)) if (mv.cls) out.set(sqIndex(mv.uci.slice(2, 4)), mv);
     return out;
   }
   function syncPlayBoard() {
     const k = play.view ?? play.moves.length;
-    state.board = fromPlacement((k ? play.moves[k - 1].fenAfter : play.startFen || play.g.fen()).split(" ")[0]);
-    const last = play.moves[k - 1];
+    const last = play.tryout ? play.tryout.moves[play.tryout.moves.length - 1] : play.moves[k - 1];
+    state.board = fromPlacement((last ? last.fenAfter : play.startFen || play.g.fen()).split(" ")[0]);
     document.querySelector(".wrap").classList.toggle("viewing", play.view != null);
     state.last = last ? { from: sqIndex(last.uci.slice(0, 2)), to: sqIndex(last.uci.slice(2, 4)) } : null;
     state.selected = null;
@@ -3754,12 +3758,12 @@ kbd { border-radius: 5px; }
   }
   function trackEval(ply) {
     const gen = play.gen;
-    play.evals[ply].then((lines) => { if (gen === play.gen && play.moves.length === ply) showPlayEval(lines, play.g.turn()); });
+    play.evals[ply].then((lines) => { if (gen === play.gen && play.moves.length === ply && !play.tryout) showPlayEval(lines, play.g.turn()); });
   }
 
   function startGame() {
     $("endCard").hidden = true;
-    play.retry = null; retryButtons([]); play.resigned = false; play.imported = null; $("rvProgress").hidden = true;
+    play.retry = play.tryout = null; retryButtons([]); play.resigned = false; play.imported = null; $("rvProgress").hidden = true;
     play.gen++;
     stopBestLine(); play.g = new Chess(); play.moves = []; play.started = true; play.over = false; play.busy = false; play.arrow = null;
     play.color = play.pick === "r" ? (Math.random() < 0.5 ? "w" : "b") : play.pick;
@@ -3778,18 +3782,18 @@ kbd { border-radius: 5px; }
   $("playStart").onclick = startGame;
 
   function playPointer(e, i, p) {
-    if (!play.retry && (!play.started || play.over)) { if (!play.started) playStatus("Press Start game to play."); return; }
-    if (!playerToMove()) return;
-    const mine = (x) => x && isWhite(x) === (play.color === "w");
+    if (!play.retry && !canTry() && (!play.started || play.over)) { if (!play.started) playStatus("Press Start game to play."); return; }
+    if (!playerToMove() && !canTry()) return;
+    const side = canTry() ? moveGame().turn() : play.color, mine = (x) => x && isWhite(x) === (side === "w");
     const sel = state.selected;
     if (sel != null && sel !== i && !mine(p)) { playerMove(sel, i, true); return; }
     if (!mine(p)) { state.selected = null; render(); return; }
     beginDrag(e, { from: i, piece: p, tap: () => { state.selected = state.selected === i ? null : i; render(); } });
   }
   function playerMove(from, to, animate, promotion) {
-    if (!playerToMove()) return;
+    if (!playerToMove() && !canTry()) return;
     if (!promotion && moveGame().moves({ square: sqName(from), verbose: true }).some((m) => m.to === sqName(to) && m.promotion)) {
-      askPromotion(to, play.color === "w", (t) => playerMove(from, to, animate, t));
+      askPromotion(to, moveGame().turn() === "w", (t) => playerMove(from, to, animate, t));
       return;
     }
     if (play.retry) {
@@ -3798,6 +3802,7 @@ kbd { border-radius: 5px; }
       retryMove(m);
       return;
     }
+    if (canTry()) { tryMove(from, to, animate, promotion); return; }
     const r0 = animate ? squareRect(from) : null, fenBefore = play.g.fen();
     const m = play.g.move({ from: sqName(from), to: sqName(to), promotion: promotion || "q" });
     if (!m) { state.selected = null; render(); return; }
@@ -3902,13 +3907,15 @@ kbd { border-radius: 5px; }
     return takes.sort((a, b) => VALUE[a.piece] - VALUE[b.piece]);
   }
 
-  async function classify(ply) {
-    const mv = play.moves[ply], gen = play.gen;
+  async function classify(ply, src = play) {
+    const mv = src.moves[ply], gen = play.gen;
+    // src is the game itself, or the moves being tried out (play.tryout), which may be left at any moment
+    const stale = () => gen !== play.gen || src.moves[ply] !== mv || (src !== play && src !== play.tryout);
     if (!mv || mv.cls) return;
     // Book moves need no engine, so their badge shows the moment the piece lands
-    if (ply < 20 && inBook(mv.fenAfter)) { rated(mv, "book", 100, null, null); return; }
-    const before = await play.evals[ply];
-    if (gen !== play.gen || play.moves[ply] !== mv) return;
+    if (ply < 20 && inBook(mv.fenAfter)) { rated(mv, "book", 100, null, null, src); return; }
+    const before = await src.evals[ply];
+    if (stale()) return;
     // The analysis before the move already scored the engine's top four moves. When the played move is one of
     // them, the rating is known at once; any other move waits for the analysis of the position after it.
     const flip = (l) => [{ pv: l.pv.slice(1), cp: l.cp != null ? -l.cp : null, mate: l.mate != null ? -l.mate : null }];
@@ -3920,9 +3927,9 @@ kbd { border-radius: 5px; }
       // come from the same position at a similar depth, instead of from two different positions.
       const only = await engineJob(() => runStockfish(w, mv.fenBefore, { movetime: 650, multipv: 1, quiet: true, searchmoves: mv.uci }), true);
       known = only.find((l) => l.pv[0] === mv.uci);
-      after = known ? flip(known) : await play.evals[ply + 1];
-    } else after = await play.evals[ply + 1];
-    if (gen !== play.gen || play.moves[ply] !== mv) return;
+      after = known ? flip(known) : await src.evals[ply + 1];
+    } else after = await src.evals[ply + 1];
+    if (stale()) return;
     const best = before[0], second = before[1];
     const wBest = winPct(lineScore(best)), wAfter = winPct(-lineScore(after[0]));
     const loss = Math.max(0, wBest - wAfter);
@@ -3935,7 +3942,7 @@ kbd { border-radius: 5px; }
     const ep = (v) => 100 / (1 + Math.exp(-kc * cpOf(v)));
     const eBest = ep(lineScore(best)), eAfter = ep(-lineScore(after[0])), lossC = isBest ? 0 : Math.max(0, eBest - eAfter);
     let cls;
-    const prev = play.moves[ply - 1], g0 = new Chess(mv.fenBefore);
+    const prev = src.moves[ply - 1], g0 = new Chess(mv.fenBefore);
     const recapture = !!(mv.captured && prev?.captured && prev.uci.slice(2, 4) === mv.uci.slice(2, 4));
     // Great (Chess.com: a move that changes the outcome, like losing to equal or equal to winning, or the only
     // good move): the best move keeps you at least even while the next best would leave you worse off, checked
@@ -3961,7 +3968,7 @@ kbd { border-radius: 5px; }
     if (w && special && lossC < 8 && !new Chess(mv.fenAfter).in_checkmate() && (takes = sacrificeOf(mv))) {
       const top = await engineJob(() => runStockfish(w, mv.fenBefore, { movetime: 1800, multipv: 2, quiet: true }), true);
       const own = top.find((l) => l.pv[0] === mv.uci) || (await engineJob(() => runStockfish(w, mv.fenBefore, { movetime: 1200, multipv: 1, quiet: true, searchmoves: mv.uci }), true))[0];
-      if (gen !== play.gen || play.moves[ply] !== mv) return;
+      if (stale()) return;
       const other = top.find((l) => l.pv[0] !== mv.uci);
       const nearBest = top[0]?.pv[0] === mv.uci || ep(lineScore(top[0])) - ep(lineScore(own)) < 2;
       const fine = winPct(lineScore(own)) >= 40;
@@ -3974,7 +3981,7 @@ kbd { border-radius: 5px; }
           if (g.in_checkmate()) { holds = false; break; }
           if (g.game_over()) continue;
           const f = g.fen(), l = (await engineJob(() => runStockfish(w, f, { movetime: 900, multipv: 1, quiet: true }), true))[0];
-          if (gen !== play.gen || play.moves[ply] !== mv) return;
+          if (stale()) return;
           if (l && (winPct(lineScore(l)) < 40 || ep(lineScore(own)) - ep(lineScore(l)) > 8)) { holds = false; break; }
         }
         if (holds) cls = "brilliant";
@@ -4004,16 +4011,17 @@ kbd { border-radius: 5px; }
       if (eBest >= 50 && (!dropsMaterial || eAfter >= 50)) cls = "miss";
     }
     if (ply > 0 && ["inaccuracy", "mistake", "blunder"].includes(cls) && lossC >= 8 && eBest >= 50 && !(cls === "blunder" && dropsMaterial)) {
-      const prior = await play.evals[ply - 1];
-      if (gen !== play.gen || play.moves[ply] !== mv) return;
+      const prior = await src.evals[ply - 1];
+      if (stale()) return;
       if (prior?.[0] && eBest - (100 - ep(lineScore(prior[0]))) >= 5) cls = "miss";
     }
     // Once the game is decided (six pawns or more either way), moves count for less in the accuracy score
     mv.weight = Math.abs(beforeCp) >= 600 && Math.abs(afterCp) >= 600 && Math.sign(beforeCp) === Math.sign(afterCp) ? 0.25 : 1;
-    rated(mv, cls, isBest ? 100 : moveAccuracy(loss), before, after);
+    rated(mv, cls, isBest ? 100 : moveAccuracy(loss), before, after, src);
   }
-  function rated(mv, cls, acc, before, after) {
+  function rated(mv, cls, acc, before, after, src = play) {
     mv.cls = cls;
+    if (src !== play) { ratedTry(mv, cls, before, after, src); return; }
     queueMicrotask(refreshBestBtn);
     mv.acc = acc;
     render();
@@ -4021,6 +4029,7 @@ kbd { border-radius: 5px; }
     if (play.imported) importProgress();
     if (mv.color === play.color) coachOnPlayer(mv, before, after, cls);
     // the move on screen (in an imported game the end of it too) shows its rating as soon as it arrives
+    if (play.tryout) return;
     const onScreen = play.view ?? (play.imported ? play.moves.length : -1);
     if (play.moves[onScreen - 1] === mv) coach(cls, mv.note || T(CLS_LABEL[cls]) + ": " + mv.san);
     else if (!play.imported && (cls === "mistake" || cls === "miss" || cls === "blunder")) {
@@ -4032,7 +4041,7 @@ kbd { border-radius: 5px; }
       coach(cls, T(cls === "blunder" ? "The bot's move {m} is a blunder." : "The bot's move {m} is a mistake.", { m: mv.san }) + " " + hint);
     }
   }
-  function coachOnPlayer(mv, before, after, cls) {
+  function coachOnPlayer(mv, before, after, cls, src = play) {
     const key = {
       brilliant: "{m} is brilliant!", great: "{m} is a great move: it was the only good one.", best: "{m} is the best move.",
       excellent: "{m} is excellent.", good: "{m} is a good move.", book: "{m} is a standard opening move.",
@@ -4041,7 +4050,7 @@ kbd { border-radius: 5px; }
     }[cls];
     const best = before?.[0], bestSan = sanOf(mv.fenBefore, best?.pv[0]);
     let text = T(key, { m: mv.san, b: bestSan });
-    if (cls === "book") { const op = openingName(play.moves.slice(0, play.moves.indexOf(mv) + 1).map((x) => x.san)); if (op) text += " " + T("Opening: {o}.", { o: op }); }
+    if (cls === "book") { const op = openingName(src.moves.slice(0, src.moves.indexOf(mv) + 1).map((x) => x.san)); if (op) text += " " + T("Opening: {o}.", { o: op }); }
     const rep = after?.[0];
     const ideaOf = (uci, line) => (uci ? localCoach(mv.fenBefore, [{ pv: [uci, ...(line?.pv || [])], cp: line?.cp ?? null, mate: line?.mate ?? null }], true)?.ideas?.[0] : null);
     if (cls === "inaccuracy" || cls === "mistake" || cls === "miss" || cls === "blunder") {
@@ -4062,7 +4071,59 @@ kbd { border-radius: 5px; }
       if (idea) text += " " + idea;
     }
     mv.note = text;
-    if (!play.imported) coach(cls, text);
+    if (!play.imported && !play.tryout) coach(cls, text);
+  }
+
+  // ---------- trying other moves while reviewing ----------
+  // play.tryout holds the game up to the position on screen plus the moves tried from there, for either side. The game
+  // itself is never changed: "Back to match", or stepping to any move, drops the tried moves.
+  function tryMove(from, to, animate, promotion) {
+    const r0 = animate ? squareRect(from) : null, base = play.view ?? play.moves.length;
+    const g = moveGame(), fenBefore = g.fen(), m = g.move({ from: sqName(from), to: sqName(to), promotion: promotion || "q" });
+    if (!m) { state.selected = null; render(); return; }
+    const uci = m.from + m.to + (m.promotion || "");
+    // the move that was really played just steps the game forward
+    if (!play.tryout && play.moves[base]?.uci === uci) { viewAt(base + 1, !animate); return; }
+    stopBrilliantFx();
+    const t = play.tryout || (play.tryout = { g, base, moves: play.moves.slice(0, base), evals: play.evals.slice(0, base + 1) });
+    const ply = t.moves.length, fenAfter = g.fen();
+    t.moves.push({ san: m.san, uci, color: m.color, captured: m.captured, cls: null, acc: null, fenBefore, fenAfter });
+    t.evals[ply + 1] = analyzePos(fenAfter, play.gen);
+    hurryEngine([fenBefore, fenAfter]);
+    showTry();
+    slideIn(sqIndex(m.to), r0);
+    if (m.captured) captureFx(m.flags.includes("e") ? sqIndex(m.to[0] + m.from[1]) : sqIndex(m.to), PIECES[m.color === "w" ? m.captured : m.captured.toUpperCase()]);
+    tock(!!m.captured);
+    classify(ply, t);
+  }
+  function showTry() {
+    const t = play.tryout, k = t.moves.length, mv = t.moves[k - 1];
+    play.arrow = mv.better || null;
+    closePromo(); syncPlayBoard(); render(); refreshBestBtn();
+    coach(mv.cls, mv.cls ? mv.note : T("Rating {m}…", { m: mv.san }));
+    const turn = mv.fenAfter.split(" ")[1];
+    if (mv.after) showPlayEval(mv.after, turn);
+    else t.evals[k].then((lines) => { if (play.tryout === t && t.moves[t.moves.length - 1] === mv && lines[0]) showPlayEval(lines, turn); });
+  }
+  function ratedTry(mv, cls, before, after, t) {
+    const bad = ["inaccuracy", "mistake", "miss", "blunder"].includes(cls), u = before?.[0]?.pv[0];
+    if (mv.color === play.color) coachOnPlayer(mv, before, after, cls, t);
+    else mv.note = T(CLS_LABEL[cls]) + ": " + mv.san + (bad && u ? ". " + T("Better: {line}", { line: sanOf(mv.fenBefore, u) }) : "");
+    if (bad && u) mv.better = { from: u.slice(0, 2), to: u.slice(2, 4) };
+    if (after?.[0]) mv.after = after;
+    if (t.moves[t.moves.length - 1] !== mv) return;
+    if (mv.after) showPlayEval(mv.after, mv.fenAfter.split(" ")[1]);
+    play.arrow = mv.better || null;
+    render();
+    coach(cls, mv.note);
+  }
+  // Previous move takes back the last tried move first
+  function tryBack() {
+    const t = play.tryout;
+    if (t.moves.length - 1 === t.base) { viewAt(t.base); return; }
+    stopBrilliantFx();
+    t.g.undo(); t.moves.pop(); t.evals.length = t.moves.length + 1;
+    showTry();
   }
 
   function endGame(resigned) {
@@ -4118,6 +4179,7 @@ kbd { border-radius: 5px; }
     $("rvProgress").hidden = false;
     $("rvBar").style.width = (n ? (done / n) * 100 : 100) + "%";
     $("rvCount").textContent = done < n ? T("Rated {d} of {n} moves…", { d: done, n }) : T("All {n} moves rated.", { n });
+    if (play.tryout && done === n) { playStatus("Review ready. Step through the moves or tap one in the list."); return; }
     if (done < n) { playStatus(T("Rating the moves… {d} of {n}", { d: done, n }), true); return; }
     playStatus("Review ready. Step through the moves or tap one in the list.");
     if (play.view == null || play.view === 0) coach(null, T("Review ready. Step through the moves or tap one in the list."));
@@ -4200,7 +4262,7 @@ kbd { border-radius: 5px; }
     const start = hdr.SetUp === "1" && hdr.FEN ? hdr.FEN : undefined;
     if (document.querySelector(".wrap").dataset.mode !== "review") setMode("review");
     play.gen++;
-    play.retry = null; retryButtons([]); $("endCard").hidden = true;
+    play.retry = play.tryout = null; retryButtons([]); $("endCard").hidden = true;
     play.g = new Chess(start); play.startFen = play.g.fen();
     stopBestLine(); play.moves = []; play.color = color; play.started = true; play.over = true; play.busy = false; play.arrow = null; play.resigned = false; play.view = null;
     play.imported = { pgn, w: meta?.w || hdr.White || T("White"), b: meta?.b || hdr.Black || T("Black"), wr: meta?.wr || +hdr.WhiteElo || null, br: meta?.br || +hdr.BlackElo || null };
@@ -4290,6 +4352,7 @@ kbd { border-radius: 5px; }
     const list = retryList();
     if (!list.length) return;
     $("endCard").hidden = true;
+    play.tryout = null;
     play.retry = { list, k: 0 };
     showRetry();
   }
@@ -4433,6 +4496,7 @@ kbd { border-radius: 5px; }
   $("hintBtn").onclick = showHint;
   function takeBack() {
     if (play.retry) return;
+    if (play.tryout) { tryBack(); return; }
     if (!play.on || !play.started || play.busy && !play.moves.length || !play.moves.some((m) => m.color === play.color)) return;
     play.gen++; play.busy = false; play.over = false; play.arrow = null;
     $("endCard").hidden = true;
@@ -4598,8 +4662,8 @@ kbd { border-radius: 5px; }
     // The button keeps its place on every move and is only switched off, so nothing below it moves
     $("coachSlot").hidden = !play.started && !play.moves.length;
     $("bestLineBtn").hidden = !!play.retry;
-    $("bestLineBtn").disabled = !line && !play.line;
-    $("bestLineBtn").textContent = T(play.line ? "Back to the game" : "Show best move");
+    $("bestLineBtn").disabled = !line && !play.line && !play.tryout;
+    $("bestLineBtn").textContent = T(play.tryout ? "Back to match" : play.line ? "Back to the game" : "Show best move");
   }
   function stopBestLine() {
     if (!play.line) return false;
@@ -4618,6 +4682,7 @@ kbd { border-radius: 5px; }
     }).join(" ");
   }
   async function showBestLine() {
+    if (play.tryout) { viewAt(play.tryout.base); return; }
     if (play.line) { const k = play.line.k; stopBestLine(); viewAt(k); return; }
     const k = play.view ?? play.moves.length, line = bestLineFor(k);
     if (!line) return;
@@ -4778,8 +4843,10 @@ kbd { border-radius: 5px; }
     $("rvPos").textContent = play.view === 0 ? T("Starting position.").replace(/\.$/, "")
       : play.view == null ? T(play.imported ? "Game over" : "Live position") : T("Move {n} of {t}", { n: play.view, t: n });
   }
-  function viewAt(k) {
+  function viewAt(k, still) {
     stopBestLine();
+    const tried = !!play.tryout;
+    play.tryout = null;
     // stepping through the game during the mistake puzzles ends them, instead of the arrows doing nothing
     if (play.retry) stopRetry();
     const n = play.moves.length;
@@ -4787,8 +4854,8 @@ kbd { border-radius: 5px; }
     k = Math.max(0, Math.min(n, k));
     const was = play.view ?? n, step = k - was, moved = play.moves[step > 0 ? k - 1 : was - 1];
     // a new position ends any celebration at once, so the steps are never held up
-    if (step) { stopBrilliantFx(); lastFx = { i: -1, t: 0 }; }
-    const r0 = Math.abs(step) === 1 && moved ? squareRect(sqIndex(step > 0 ? moved.uci.slice(0, 2) : moved.uci.slice(2, 4))) : null;
+    if (step || tried) { stopBrilliantFx(); lastFx = { i: -1, t: 0 }; }
+    const r0 = !tried && !still && Math.abs(step) === 1 && moved ? squareRect(sqIndex(step > 0 ? moved.uci.slice(0, 2) : moved.uci.slice(2, 4))) : null;
     play.view = k === n ? null : k;
     play.arrow = null;
     closePromo();
@@ -4818,7 +4885,8 @@ kbd { border-radius: 5px; }
     refreshBestBtn();
   }
   $("rvFirst").onclick = $("bnFirst").onclick = () => viewAt(0);
-  $("rvPrev").onclick = $("bnPrev").onclick = () => viewAt((play.view ?? play.moves.length) - 1);
+  const stepBack = () => (play.tryout ? tryBack() : viewAt((play.view ?? play.moves.length) - 1));
+  $("rvPrev").onclick = $("bnPrev").onclick = stepBack;
   $("rvNext").onclick = $("bnNext").onclick = () => viewAt((play.view ?? play.moves.length) + 1);
   $("rvLast").onclick = $("bnLast").onclick = () => viewAt(play.moves.length);
   $("evalGraph").addEventListener("click", (e) => {
@@ -4860,7 +4928,8 @@ kbd { border-radius: 5px; }
         if (play.g.turn() !== play.color && !play.busy) botTurn(); else playStatus(playerToMove() ? "Your move." : "");
       }
     } else {
-      play.on = false; play.gen++; play.busy = false; play.view = null; play.retry = null; retryButtons([]);
+      if (play.tryout) coach(null, T("Review ready. Step through the moves or tap one in the list."));
+      play.on = false; play.gen++; play.busy = false; play.view = null; play.retry = play.tryout = null; retryButtons([]);
       document.querySelector(".wrap").classList.remove("viewing"); closePromo();
       $("endCard").hidden = true;
       const snap = play.solveSnap;
@@ -4895,7 +4964,7 @@ kbd { border-radius: 5px; }
 
   // The king's square glows red while it is in check
   function checkedKing() {
-    const g = play.on ? (play.view == null ? play.g : null) : gameFor(state.color);
+    const g = play.on ? (play.tryout ? play.tryout.g : play.view == null ? play.g : null) : gameFor(state.color);
     if (!g || !g.in_check()) return -1;
     return state.board.indexOf(g.turn() === "w" ? "K" : "k");
   }
@@ -4964,7 +5033,7 @@ kbd { border-radius: 5px; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (play.on) {
       if (k === "f") flip(); else if (k === "h") showHint();
-      else if (e.key === "ArrowLeft") { e.preventDefault(); viewAt((play.view ?? play.moves.length) - 1); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); stepBack(); }
       else if (e.key === "ArrowRight") { e.preventDefault(); viewAt((play.view ?? play.moves.length) + 1); }
       return;
     }

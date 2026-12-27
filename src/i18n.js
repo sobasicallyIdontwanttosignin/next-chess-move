@@ -4164,3 +4164,6 @@ Object.entries({
   I18N[code]["Middlegame"] = middle;
   I18N[code]["Endgame"] = end;
 });
+
+// Reviewing: leaving the moves you tried out
+for (const t of Object.values(I18N)) if (t["Back to the game"]) t["Back to match"] = t["Back to the game"];
